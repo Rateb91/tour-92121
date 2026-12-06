@@ -64,11 +64,18 @@ Deno.serve(async (req: Request) => {
   queryUrl.searchParams.set("tour_number", `eq.${tourNumber}`);
   queryUrl.searchParams.set("order", "pharmacy_number.asc");
 
+  const upstreamHeaders: Record<string, string> = { apikey: secretKey };
+  // Legacy service_role keys are JWTs and also need the Bearer header.
+  // Modern sb_secret keys are not JWTs and must only be sent as apikey.
+  if (!secretKey.startsWith("sb_secret_")) {
+    upstreamHeaders.Authorization = `Bearer ${secretKey}`;
+  }
+
   let response: Response;
   try {
     response = await fetch(queryUrl, {
       method: "GET",
-      headers: { apikey: secretKey },
+      headers: upstreamHeaders,
     });
   } catch (error) {
     console.error("Route override request failed:", error);
