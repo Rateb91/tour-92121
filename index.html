@@ -63,9 +63,18 @@
 <script>
 (async function(){
 const tour='92121';
-const endpoint='https://mdxmozjfsoxpwyddrdpe.supabase.co/rest/v1/route_pharmacy_overrides?select=pharmacy_number,pharmacy_name,address&tour_number=eq.'+tour;
+const endpoint='https://mdxmozjfsoxpwyddrdpe.supabase.co/rest/v1/rpc/get_public_route_pharmacies';
 try{
- const response=await fetch(endpoint,{headers:{apikey:'sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69',Authorization:'Bearer sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69'},cache:'no-store'});
+ const response=await fetch(endpoint,{
+  method:'POST',
+  headers:{
+   apikey:'sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69',
+   Authorization:'Bearer sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69',
+   'Content-Type':'application/json'
+  },
+  body:JSON.stringify({p_tour_number:tour}),
+  cache:'no-store'
+ });
  if(!response.ok)return;
  const rows=await response.json();
  rows.forEach(item=>{
