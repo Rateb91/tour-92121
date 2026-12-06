@@ -1,5 +1,3 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
-
 const allowedTours = new Set(["92121", "92113", "H594"]);
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://rateb91.github.io",
@@ -59,20 +57,40 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Server configuration error" }, 500);
   }
 
-  const admin = createClient(supabaseUrl, secretKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
+  // Use the secret key only as an apikey header. Modern sb_secret keys are not JWTs
+  // and must not be sent as Authorization: Bearer tokens.
+  const queryUrl = new URL("/rest/v1/route_pharmacy_overrides", supabaseUrl);
+  queryUrl.searchParams.set("select", "pharmacy_number,pharmacy_name,address");
+  queryUrl.searchParams.set("tour_number", `eq.${tourNumber}`);
+  queryUrl.searchParams.set("order", "pharmacy_number.asc");
 
-  const { data, error } = await admin
-    .from("route_pharmacy_overrides")
-    .select("pharmacy_number, pharmacy_name, address")
-    .eq("tour_number", tourNumber)
-    .order("pharmacy_number", { ascending: true });
+  let response: Response;
+  try {
+    response = await fetch(queryUrl, {
+      method: "GET",
+      headers: { apikey: secretKey },
+    });
+  } catch (error) {
+    console.error("Route override request failed:", error);
+    return json({ error: "Unable to load route updates" }, 502);
+  }
 
-  if (error) {
-    console.error("Route override lookup failed:", error.message);
+  if (!response.ok) {
+    console.error("Route override lookup failed:", response.status);
     return json({ error: "Unable to load route updates" }, 500);
   }
 
-  return json(data ?? []);
+  const rows = await response.json();
+  if (!Array.isArray(rows)) {
+    return json({ error: "Unexpected database response" }, 500);
+  }
+
+  // Re-project the response so no unexpected database columns can escape.
+  const safeRows = rows.map((row: Record<string, unknown>) => ({
+    pharmacy_number: row.pharmacy_number,
+    pharmacy_name: row.pharmacy_name,
+    address: row.address,
+  }));
+
+  return json(safeRows);
 });
