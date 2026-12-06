@@ -1,4 +1,4 @@
-const allowedTours = new Set(["92121", "92113", "H594"]);
+const allowedTours = new Set(["92121", "92113"]);
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://rateb91.github.io",
   "Access-Control-Allow-Headers": "content-type, apikey",
