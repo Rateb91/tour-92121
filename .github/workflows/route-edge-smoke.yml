@@ -1,0 +1,46 @@
+name: Route Edge Function smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "tour-92113/index.html"
+      - "supabase/functions/public-route-overrides/**"
+      - ".github/workflows/route-edge-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test allowed public tours
+        env:
+          SUPABASE_URL: https://mdxmozjfsoxpwyddrdpe.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69
+        run: |
+          set -euo pipefail
+          for tour in 92121 92113; do
+            status=$(curl -sS -o response.json -w "%{http_code}" \
+              -X POST "$SUPABASE_URL/functions/v1/public-route-overrides" \
+              -H "Origin: https://rateb91.github.io" \
+              -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+              -H "Content-Type: application/json" \
+              --data "{\"tour_number\":\"$tour\"}")
+            test "$status" = "200"
+            jq -e 'type == "array" and all(.[]; (keys | sort) == ["address","pharmacy_name","pharmacy_number"])' response.json
+          done
+
+      - name: Reject unapproved tour
+        env:
+          SUPABASE_URL: https://mdxmozjfsoxpwyddrdpe.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o response.json -w "%{http_code}" \
+            -X POST "$SUPABASE_URL/functions/v1/public-route-overrides" \
+            -H "Origin: https://rateb91.github.io" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" \
+            --data '{"tour_number":"NOT_ALLOWED"}')
+          test "$status" = "404"
