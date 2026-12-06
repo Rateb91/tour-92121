@@ -39,20 +39,20 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}@me
 <li><span class="num">20</span><div class="details"><div class="name">Bären Apotheke</div><div class="address">Theodor-Heuss-Straße 2, 45699 Herten</div><div class="schedule"><span><strong>Ankunft:</strong> 11:49</span><span><strong>Letzte Apotheke der Tour</strong></span></div></div><div class="map-links"><a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Theodor-Heuss-Stra%C3%9Fe%202%2C%2045699%20Herten">Google Maps</a><a class="map apple-map" target="_blank" rel="noopener" href="https://maps.apple.com/?q=Theodor-Heuss-Stra%C3%9Fe%202%2C%2045699%20Herten">Apple Maps</a></div></li>
 </ol></main><footer>RA Transport · Rezepttour 92113</footer><script>
 (async function(){
-const tour='92113';
-const endpoint='https://mdxmozjfsoxpwyddrdpe.supabase.co/rest/v1/route_pharmacy_overrides?select=pharmacy_number,pharmacy_name,address&tour_number=eq.'+tour;
-try{
- const response=await fetch(endpoint,{headers:{apikey:'sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69',Authorization:'Bearer sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69'},cache:'no-store'});
- if(!response.ok)return;
- const rows=await response.json();
- rows.forEach(item=>{
-  const li=[...document.querySelectorAll('ol > li')].find(node=>Number(node.querySelector('.num')?.textContent)===Number(item.pharmacy_number));
-  if(!li)return;
-  if(item.pharmacy_name){const name=li.querySelector('.name');if(name)name.textContent=item.pharmacy_name;}
-  const address=li.querySelector('.address');if(address)address.textContent=item.address;
-  const map=li.querySelector('a.map:not(.apple-map)');if(map)map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address);
-  const apple=li.querySelector('a.apple-map');if(apple)apple.href='https://maps.apple.com/?q='+encodeURIComponent(item.address);
- });
-}catch(e){console.warn('Adressaktualisierung nicht geladen',e);}
+ const tour='92113';
+ const endpoint='https://mdxmozjfsoxpwyddrdpe.supabase.co/functions/v1/public-route-overrides';
+ try{
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tour_number:tour}),cache:'no-store'});
+  if(!response.ok)return;
+  const rows=await response.json();
+  rows.forEach(item=>{
+   const li=[...document.querySelectorAll('ol > li')].find(node=>Number(node.querySelector('.num')?.textContent)===Number(item.pharmacy_number));
+   if(!li)return;
+   if(item.pharmacy_name){const name=li.querySelector('.name');if(name)name.textContent=item.pharmacy_name;}
+   const address=li.querySelector('.address');if(address)address.textContent=item.address;
+   const map=li.querySelector('a.map:not(.apple-map)');if(map)map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address);
+   const apple=li.querySelector('a.apple-map');if(apple)apple.href='https://maps.apple.com/?q='+encodeURIComponent(item.address);
+  });
+ }catch(e){console.warn('Adressaktualisierung nicht geladen',e);}
 })();
 </script></body></html>
