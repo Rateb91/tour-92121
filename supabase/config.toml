@@ -1,0 +1,6 @@
+project_id = "mdxmozjfsoxpwyddrdpe"
+
+[functions.public-route-overrides]
+# The browser uses a publishable (non-JWT) key.
+# The function enforces its own strict tour allowlist and output-column allowlist.
+verify_jwt = false
