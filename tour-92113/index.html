@@ -42,7 +42,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}@me
  const tour='92113';
  const endpoint='https://mdxmozjfsoxpwyddrdpe.supabase.co/functions/v1/public-route-overrides';
  try{
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tour_number:tour}),cache:'no-store'});
+  const response=await fetch(endpoint,{method:'POST',headers:{apikey:'sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69','Content-Type':'application/json'},body:JSON.stringify({tour_number:tour}),cache:'no-store'});
   if(!response.ok)return;
   const rows=await response.json();
   rows.forEach(item=>{
