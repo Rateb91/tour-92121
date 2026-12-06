@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "tour-92113/index.html"
+      - "tour-h594/index.html"
       - "supabase/functions/public-route-overrides/**"
       - ".github/workflows/route-edge-smoke.yml"
   workflow_dispatch:
@@ -20,7 +21,7 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69
         run: |
           set -euo pipefail
-          for tour in 92121 92113; do
+          for tour in 92121 92113 H594; do
             status=$(curl -sS -o response.json -w "%{http_code}" \
               -X POST "$SUPABASE_URL/functions/v1/public-route-overrides" \
               -H "Origin: https://rateb91.github.io" \
