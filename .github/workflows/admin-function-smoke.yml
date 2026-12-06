@@ -1,0 +1,47 @@
+name: Admin Edge Function security smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/admin-function-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  unauthenticated-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check allowed-origin preflight
+        run: |
+          set -euo pipefail
+          headers=$(mktemp)
+          status=$(curl -sS -D "$headers" -o /dev/null -w "%{http_code}" \
+            -X OPTIONS "https://mdxmozjfsoxpwyddrdpe.supabase.co/functions/v1/ra-admin-users" \
+            -H "Origin: https://rateb91.github.io" \
+            -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: authorization, apikey, content-type")
+          test "$status" = "200"
+          grep -qi '^access-control-allow-origin: https://rateb91.github.io' "$headers"
+
+      - name: Reject unapproved-origin preflight
+        run: |
+          set -euo pipefail
+          headers=$(mktemp)
+          status=$(curl -sS -D "$headers" -o /dev/null -w "%{http_code}" \
+            -X OPTIONS "https://mdxmozjfsoxpwyddrdpe.supabase.co/functions/v1/ra-admin-users" \
+            -H "Origin: https://evil.example" \
+            -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: authorization, apikey, content-type")
+          test "$status" = "403"
+          ! grep -qi '^access-control-allow-origin: https://evil.example' "$headers"
+
+      - name: Reject request without a user JWT
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o response.json -w "%{http_code}" \
+            -X POST "https://mdxmozjfsoxpwyddrdpe.supabase.co/functions/v1/ra-admin-users" \
+            -H "apikey: sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69" \
+            -H "Origin: https://rateb91.github.io" \
+            -H "Content-Type: application/json" \
+            --data '{"action":"list"}')
+          test "$status" = "401"
