@@ -76,14 +76,21 @@ try{
  });
  if(!response.ok)return;
  const rows=await response.json();
- rows.forEach(item=>{
-  const li=[...document.querySelectorAll('ol > li')].find(node=>Number(node.querySelector('.num')?.textContent)===Number(item.pharmacy_number));
-  if(!li)return;
-  if(item.pharmacy_name){const name=li.querySelector('.name');if(name)name.textContent=item.pharmacy_name;}
-  const address=li.querySelector('.address');if(address)address.textContent=item.address;
-  const map=li.querySelector('a.map:not(.apple-map)');if(map)map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address);
-  const apple=li.querySelector('a.apple-map');if(apple)apple.href='https://maps.apple.com/?q='+encodeURIComponent(item.address);
- });
+ const list=document.querySelector('ol');
+  rows.forEach(item=>{
+   let li=[...list.querySelectorAll(':scope > li')].find(node=>Number(node.querySelector('.num')?.textContent)===Number(item.pharmacy_number));
+   if(!li){
+    li=document.createElement('li');
+    li.innerHTML='<span class="num"></span><div class="details"><div class="name"></div><div class="address"></div></div><div class="map-links"><a class="map" target="_blank" rel="noopener">Google Maps</a><a class="map apple-map" target="_blank" rel="noopener">Apple Maps</a></div>';
+    li.querySelector('.num').textContent=String(item.pharmacy_number);
+    const before=[...list.querySelectorAll(':scope > li')].find(node=>Number(node.querySelector('.num')?.textContent)>Number(item.pharmacy_number));
+    list.insertBefore(li,before||null);
+   }
+   const name=li.querySelector('.name');if(name&&item.pharmacy_name)name.textContent=item.pharmacy_name;
+   const address=li.querySelector('.address');if(address)address.textContent=item.address;
+   const map=li.querySelector('a.map:not(.apple-map)');if(map)map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address);
+   const apple=li.querySelector('a.apple-map');if(apple)apple.href='https://maps.apple.com/?q='+encodeURIComponent(item.address);
+  });
 }catch(e){console.warn('Adressaktualisierung nicht geladen',e);}
 })();
 </script></body>
