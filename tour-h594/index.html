@@ -22,4 +22,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}@me
 <li><span class="num">7</span><div class="details"><div class="name">Kompass Apotheke</div><div class="address">Frielinghausstraße 8, 44803 Bochum</div><div class="time">Ankunft: 15:20</div></div><a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Frielinghausstra%C3%9Fe%208%2C%2044803%20Bochum">Google Maps</a></li>
 <li><span class="num">8</span><div class="details"><div class="name">farma-plus Apotheke Glückauf</div><div class="address">Herner Straße 349, 44807 Bochum</div><div class="time">Ankunft: 15:30</div></div><a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Herner%20Stra%C3%9Fe%20349%2C%2044807%20Bochum">Google Maps</a></li></ol>
 <section class="qrbox"><strong>QR-Code für diese Tour</strong><br><img src="https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=https%3A%2F%2Frateb91.github.io%2Ftour-92121%2Ftour-h594%2F" alt="QR-Code Tour H594"><p>QR-Code scannen, um die Apothekenliste zu öffnen.</p><a href="https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=https%3A%2F%2Frateb91.github.io%2Ftour-92121%2Ftour-h594%2F" download="RA-Transport-Tour-H594-QR.png" target="_blank" rel="noopener">QR-Code als PNG öffnen / speichern</a></section>
-</main><footer>RA Transport · Tour H594 Samstag</footer></body></html>
+</main><script>
+(async function(){
+ const tour='H594',endpoint='https://mdxmozjfsoxpwyddrdpe.supabase.co/functions/v1/public-route-overrides';
+ try{
+  const response=await fetch(endpoint,{method:'POST',headers:{apikey:'sb_publishable_N_S8k2J3SG9NElhjYwL_dQ_1px1jQ69','Content-Type':'application/json'},body:JSON.stringify({tour_number:tour}),cache:'no-store'});
+  if(!response.ok)return;
+  const rows=await response.json(),list=document.querySelector('ol');
+  rows.forEach(item=>{
+   let li=[...list.querySelectorAll(':scope > li')].find(node=>Number(node.querySelector('.num')?.textContent)===Number(item.pharmacy_number));
+   if(!li){
+    li=document.createElement('li');
+    li.innerHTML='<span class="num"></span><div class="details"><div class="name"></div><div class="address"></div></div><a class="map" target="_blank" rel="noopener">Google Maps</a>';
+    li.querySelector('.num').textContent=String(item.pharmacy_number);
+    const before=[...list.querySelectorAll(':scope > li')].find(node=>Number(node.querySelector('.num')?.textContent)>Number(item.pharmacy_number));
+    list.insertBefore(li,before||null);
+   }
+   const name=li.querySelector('.name');if(name&&item.pharmacy_name)name.textContent=item.pharmacy_name;
+   const address=li.querySelector('.address');if(address)address.textContent=item.address;
+   const map=li.querySelector('a.map');if(map)map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address);
+  });
+ }catch(e){console.warn('Adressaktualisierung nicht geladen',e);}
+})();
+</script><footer>RA Transport · Tour H594 Samstag</footer></body></html>
