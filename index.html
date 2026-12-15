@@ -24,7 +24,7 @@
     .name{font-weight:750}
     .address{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
     a{color:var(--green);font-weight:700;text-decoration:none}
-    .pharmacy-qr{flex:0 0 88px}.map-links{display:flex;flex-direction:column;gap:6px;flex-shrink:0}a.map{border:1px solid var(--green);border-radius:8px;padding:8px 10px;white-space:nowrap;font-size:13px}
+    .map-links{display:flex;flex-direction:column;gap:6px;flex-shrink:0}a.map{border:1px solid var(--green);border-radius:8px;padding:8px 10px;white-space:nowrap;font-size:13px}
     a.map:focus,a.map:hover{background:var(--green);color:white}
     footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}
     @media(max-width:420px){li{gap:9px;padding:11px 10px}a.map{padding:7px 8px;font-size:12px}.address{font-size:13px}}
@@ -87,7 +87,7 @@ try{
     list.insertBefore(li,before||null);
    }
    const name=li.querySelector('.name');if(name&&item.pharmacy_name)name.textContent=item.pharmacy_name;
-   const address=li.querySelector('.address');if(address)address.textContent=item.address;const qrTarget='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address);let qr=li.querySelector('.pharmacy-qr');if(!qr){const wrap=document.createElement('a');wrap.className='pharmacy-qr';wrap.target='_blank';wrap.rel='noopener';wrap.style.cssText='display:flex;flex-direction:column;align-items:center;gap:3px;margin-left:8px;font-size:11px;text-decoration:none;color:var(--green)';const img=document.createElement('img');img.width=88;img.height=88;img.alt='QR-Code Apotheke '+item.pharmacy_number;img.loading='lazy';img.style.cssText='width:88px;height:88px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:white';wrap.appendChild(img);const label=document.createElement('span');label.textContent='QR-Code';wrap.appendChild(label);li.appendChild(wrap);qr=wrap;}qr.href='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(qrTarget);qr.querySelector('img').src=qr.href;
+   const address=li.querySelector('.address');if(address)address.textContent=item.address;
    const map=li.querySelector('a.map:not(.apple-map)');if(map)map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.address);
    const apple=li.querySelector('a.apple-map');if(apple)apple.href='https://maps.apple.com/?q='+encodeURIComponent(item.address);
   });
